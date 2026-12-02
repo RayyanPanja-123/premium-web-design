@@ -116,7 +116,7 @@ const ep=$('#episode');if(ep){const e=EPISODES.find(x=>x.slug===qs.get('e'))||EP
 
 /* Floating prototype badge */
 document.body.insertAdjacentHTML('beforeend','<button type="button" class="proto" aria-label="Prototype – replay intro">Prototype</button>');
-document.querySelector('.proto').onclick=()=>window.splash&&window.splash();
+document.querySelector('.proto').onclick=()=>{try{sessionStorage.removeItem('splash-seen')}catch(e){}scrollTo(0,0);location.reload()}; /* reload = splash + every animation restarts */
 
 /* Dummy favicon: gold orb + orbit ring on dark tile, matches splash mark. Inline SVG, no file. */
 {const l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';
