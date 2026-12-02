@@ -4,6 +4,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const BR=typeof BRAND==='string'?BRAND:'';
+let release;const ready=new Promise(r=>release=r); /* typewriters wait for the splash to finish */
 
 /* Pill buttons: trailing arrow circle (rotates 45deg on hover via CSS) */
 const AR='<span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"/></svg></span>';
@@ -29,7 +30,7 @@ if(px.length){let f=0;const up=()=>{cancelAnimationFrame(f);f=requestAnimationFr
 const tw=(el,delay=0)=>{const t=el.textContent;if(!t.trim())return;
  const sr=document.createElement('span'),v=document.createElement('span'),a=document.createElement('span'),r=document.createElement('span');
  sr.className='sr-only';sr.textContent=t;v.setAttribute('aria-hidden','true');r.style.visibility='hidden';r.textContent=t;v.append(a,r);el.textContent='';el.append(sr,v);
- const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();setTimeout(()=>{let n=0;const id=setInterval(()=>{n++;a.textContent=t.slice(0,n);r.textContent=t.slice(n);if(n>=t.length)clearInterval(id)},45)},delay)},{threshold:.2});io.observe(el)};
+ const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();ready.then(()=>setTimeout(()=>{let n=0;const id=setInterval(()=>{n++;a.textContent=t.slice(0,n);r.textContent=t.slice(n);if(n>=t.length)clearInterval(id)},45)},delay))},{threshold:.2});io.observe(el)};
 const chain=els=>{let d=0;els.forEach(e=>{const len=e.textContent.length;tw(e,d);d+=len*45})};
 $$('.problem h1,.hero.home h2,.about h2,.phead h1,.hero:not(.home) h1').forEach(h=>chain($$(':scope>span',h).flatMap(s=>$$(':scope>.pill',s).length?$$(':scope>.pill',s):s.children.length?[]:[s])));
 $$('main h2').filter(h=>!h.children.length).forEach(h=>tw(h));
@@ -100,7 +101,7 @@ $('.nm',o).textContent=BR;document.body.append(o);
 const [line,dot,nm,sweep,skipBtn]=['.line','.mark i','.nm','.sweep','button'].map(s=>$(s,o)),anims=[];let done=false;
 const an=(e,kf,opt)=>{const a=e.animate(kf,{fill:'both',...opt});anims.push(a);return a};
 const E='cubic-bezier(.22,1,.36,1)';
-const finish=()=>{if(done)return;done=true;removeEventListener('keydown',key);o.remove();const t=prev&&prev!==document.body?prev:$('main');
+const finish=()=>{if(done)return;done=true;release();removeEventListener('keydown',key);o.remove();const t=prev&&prev!==document.body?prev:$('main');
  if(t){if(!t.matches('a,button,input,select,textarea')&&!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:true})}};
 const skip=()=>{if(done)return;anims.forEach(a=>a.cancel());an(o,[{opacity:1},{opacity:0}],{duration:200}).onfinish=finish};
 const key=e=>{if(e.key==='Escape')skip()};
@@ -117,6 +118,6 @@ else{const R=(a,b)=>a+Math.random()*(b-a),K=['circle','ring','square','tri','dia
  an(sweep,[{transform:'translateX(-100%)'},{transform:'translateX(300%)'}],{duration:600,delay:1400,easing:'ease-in-out'});
  an(o,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6%)'}],{duration:400,delay:3600,easing:'ease-in'}).onfinish=finish}
 };
-try{if(sessionStorage.getItem('splash-seen'))return;sessionStorage.setItem('splash-seen','1')}catch(e){}
+try{if(sessionStorage.getItem('splash-seen')){release();return}sessionStorage.setItem('splash-seen','1')}catch(e){}
 window.splash();
 })();
