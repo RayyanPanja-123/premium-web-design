@@ -118,6 +118,12 @@ const ep=$('#episode');if(ep){const e=EPISODES.find(x=>x.slug===qs.get('e'))||EP
 document.body.insertAdjacentHTML('beforeend','<button type="button" class="proto" aria-label="Prototype – replay intro">Prototype</button>');
 document.querySelector('.proto').onclick=()=>{try{sessionStorage.removeItem('splash-seen')}catch(e){}scrollTo(0,0);location.reload()}; /* reload = splash + every animation restarts */
 
+/* Scroll-to-top button: appears after 600px */
+{const b=document.createElement('button');b.type='button';b.className='totop';b.setAttribute('aria-label','Scroll to top');
+b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+document.body.append(b);const t=()=>b.classList.toggle('on',scrollY>600);addEventListener('scroll',t,{passive:true});t()}
+
 /* Dummy favicon: gold orb + orbit ring on dark tile, matches splash mark. Inline SVG, no file. */
 {const l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';
 l.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#b8862b"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2330"/><stop offset="1" stop-color="#0c0e14"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#b)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(-28 32 32)" fill="none" stroke="#f3d27a" stroke-opacity=".55" stroke-width="2.5"/><circle cx="32" cy="32" r="12" fill="url(#g)"/><circle cx="28" cy="28" r="4" fill="#fff" fill-opacity=".35"/><path d="M51 14l3 5-3 5-3-5z" fill="#f3d27a"/></svg>');
